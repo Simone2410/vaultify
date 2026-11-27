@@ -231,3 +231,200 @@ a:hover {
     text-align: center;
   }
 }
+
+/* ===== Libreria (home) ===== */
+.libreria {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px 16px 140px; /* spazio in basso per il player fisso */
+}
+
+.intestazione {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  --logo-allineamento: flex-start;
+  --logo-margine: 0;
+}
+
+.utente-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.utente-nome {
+  color: var(--testo-tenue);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pannello {
+  margin-bottom: 20px;
+  padding: clamp(16px, 4vw, 28px);
+  background: var(--card);
+  border: 1px solid var(--bordo);
+  border-radius: 16px;
+}
+
+.pannello h2 {
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+}
+
+.conteggio {
+  margin-left: 6px;
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  color: var(--accento-chiaro);
+  background: rgba(109, 76, 255, 0.18);
+  border-radius: 999px;
+}
+
+button.piccolo {
+  width: auto;
+  min-height: 40px;
+  padding: 6px 16px;
+}
+
+.upload-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.upload-form .campo-file {
+  grid-column: 1 / -1;
+}
+
+.upload-form input[type='file'] {
+  padding: 8px;
+}
+
+.vuoto {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--testo-tenue);
+  text-align: center;
+}
+
+.lista-brani {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brano {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+.brano + .brano {
+  margin-top: 4px;
+}
+
+.brano:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.brano.attivo {
+  background: rgba(109, 76, 255, 0.14);
+  border-color: rgba(109, 76, 255, 0.4);
+}
+
+.brano-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brano-titolo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brano-dettagli {
+  font-size: 0.85rem;
+  color: var(--testo-tenue);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.azioni {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(20, 24, 40, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--bordo);
+}
+
+.player[hidden] {
+  display: none;
+}
+
+.player-titolo {
+  display: flex;
+  flex-direction: column;
+  max-width: 900px;
+  margin: 0 auto 8px;
+  font-size: 0.9rem;
+}
+
+.player-titolo span {
+  color: var(--testo-tenue);
+  font-size: 0.85rem;
+}
+
+.player .errore {
+  max-width: 900px;
+  margin: 0 auto 8px;
+}
+
+.player audio {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .libreria {
+    padding: 12px 12px 150px;
+  }
+
+  .upload-form {
+    grid-template-columns: 1fr;
+  }
+
+  /* su telefono i bottoni vanno sotto le info del brano */
+  .brano {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .azioni button {
+    flex: 1;
+  }
+}

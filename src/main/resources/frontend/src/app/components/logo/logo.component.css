@@ -5,9 +5,9 @@
 .logo {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: var(--logo-allineamento, center);
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: var(--logo-margine, 24px);
 }
 
 .simbolo {

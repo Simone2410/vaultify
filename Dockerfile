@@ -18,7 +18,11 @@ WORKDIR /app
 
 COPY --from=build /src/target/quarkus-app/ ./
 
-RUN useradd --system quarkus
+# Cartella dei brani: deve essere dell'utente "quarkus", altrimenti l'upload da' "Permission denied".
+# Il volume Docker eredita questi permessi la prima volta che viene creato.
+RUN useradd --system quarkus \
+    && mkdir -p /data/music \
+    && chown quarkus /data/music
 USER quarkus
 
 EXPOSE 8080
