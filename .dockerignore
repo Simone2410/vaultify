@@ -3,3 +3,6 @@ target/
 .idea/
 .env
 data/
+src/main/resources/frontend/node_modules/
+src/main/resources/frontend/dist/
+src/main/resources/frontend/.angular/

@@ -1,0 +1,233 @@
+:root {
+  --sfondo: #0b0d17;
+  --card: #141828;
+  --bordo: rgba(255, 255, 255, 0.09);
+  --testo: #e8eaf6;
+  --testo-tenue: #98a0c3;
+  --accento: #6d4cff;
+  --accento-chiaro: #a898ff;
+  --accento-2: #22d3ee;
+  --errore: #ff7a90;
+  --successo: #4ade80;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--testo);
+  background:
+    radial-gradient(60rem 40rem at 15% -10%, rgba(109, 76, 255, 0.28), transparent 60%),
+    radial-gradient(50rem 35rem at 100% 110%, rgba(34, 211, 238, 0.18), transparent 60%),
+    var(--sfondo);
+  background-attachment: fixed;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Centra la card in orizzontale e verticale; se lo schermo e' basso la pagina scorre */
+.page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  padding: clamp(24px, 6vw, 40px);
+  background: var(--card);
+  border: 1px solid var(--bordo);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.4rem, 5.5vw, 1.8rem);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sottotitolo {
+  margin: 0 0 24px;
+  color: var(--testo-tenue);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+form label {
+  display: block;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--testo-tenue);
+}
+
+/* 16px minimo: evita lo zoom automatico dei campi su iPhone */
+form input {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--testo);
+  background: #0f1220;
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+form input:focus {
+  outline: none;
+  border-color: var(--accento-chiaro);
+  box-shadow: 0 0 0 3px rgba(109, 76, 255, 0.3);
+}
+
+button {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accento), #3b82f6);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.1s, filter 0.15s;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accento-2);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+button.secondario {
+  margin-top: 8px;
+  color: var(--testo);
+  background: transparent;
+  border: 1px solid var(--bordo);
+}
+
+a {
+  color: var(--accento-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.alternativa {
+  margin: 24px 0 0;
+  color: var(--testo-tenue);
+  text-align: center;
+}
+
+.errore,
+.successo {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.errore {
+  color: var(--errore);
+  background: rgba(255, 122, 144, 0.1);
+  border: 1px solid rgba(255, 122, 144, 0.3);
+}
+
+.successo {
+  color: var(--successo);
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+/* Home */
+.profilo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.profilo-testo {
+  min-width: 0;
+}
+
+.profilo-testo h1,
+.profilo-testo .sottotitolo {
+  margin: 0;
+  text-align: left;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accento), var(--accento-2));
+  border-radius: 50%;
+}
+
+.dettaglio {
+  margin: 16px 0 24px;
+  padding-top: 16px;
+  color: var(--testo-tenue);
+  border-top: 1px solid var(--bordo);
+}
+
+/* Schermi piccoli */
+@media (max-width: 480px) {
+  .page {
+    padding: 16px 12px;
+  }
+
+  .card {
+    border-radius: 16px;
+  }
+
+}
+
+/* Schermi molto stretti */
+@media (max-width: 340px) {
+  .profilo {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .profilo-testo h1,
+  .profilo-testo .sottotitolo {
+    text-align: center;
+  }
+}

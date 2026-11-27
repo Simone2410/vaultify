@@ -1,0 +1,38 @@
+<main class="page">
+  <section class="card">
+    <app-logo />
+
+    <h1>Crea il tuo account</h1>
+    <p class="sottotitolo">La tua libreria musicale, sempre con te.</p>
+
+    <form (ngSubmit)="registrati()">
+      <label>
+        Username
+        <input name="username" [(ngModel)]="username" autocomplete="username" required>
+      </label>
+      <label>
+        Email
+        <input name="email" type="email" [(ngModel)]="email" autocomplete="email" required>
+      </label>
+      <label>
+        Password
+        <input name="password" type="password" [(ngModel)]="password" autocomplete="new-password" required>
+      </label>
+      <label>
+        Conferma password
+        <input name="confirmPassword" type="password" [(ngModel)]="confirmPassword" autocomplete="new-password" required>
+      </label>
+
+      @if (errore()) {
+        <p class="errore" role="alert">{{ errore() }}</p>
+      }
+      @if (messaggio()) {
+        <p class="successo" role="status">{{ messaggio() }}! <a routerLink="/login">Vai al login</a></p>
+      }
+
+      <button type="submit" [disabled]="caricamento()">Registrati</button>
+    </form>
+
+    <p class="alternativa">Hai già un account? <a routerLink="/login">Accedi</a></p>
+  </section>
+</main>

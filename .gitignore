@@ -11,3 +11,5 @@ dist/
 # file caricati dagli utenti (mai su Git)
 uploads/
 *.mp3
+# chiave privata JWT (mai su Git)
+src/main/resources/privateKey.pem

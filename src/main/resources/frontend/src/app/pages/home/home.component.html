@@ -1,0 +1,21 @@
+<main class="page">
+  <section class="card">
+    <app-logo />
+
+    @if (utente(); as u) {
+      <div class="profilo">
+        <div class="avatar" aria-hidden="true">{{ u.username.charAt(0).toUpperCase() }}</div>
+        <div class="profilo-testo">
+          <h1>Ciao, {{ u.username }}</h1>
+          <p class="sottotitolo">{{ u.email }}</p>
+        </div>
+      </div>
+
+      <p class="dettaglio">Iscritto dal {{ u.createdAt | date: 'dd/MM/yyyy' }}</p>
+    } @else {
+      <p class="sottotitolo">Caricamento...</p>
+    }
+
+    <button type="button" class="secondario" (click)="esci()">Esci</button>
+  </section>
+</main>
