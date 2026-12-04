@@ -428,3 +428,134 @@ button.piccolo {
     flex: 1;
   }
 }
+
+/* ===== Playlist ===== */
+
+/* Intestazione con il menu: su schermi stretti va a capo */
+.intestazione {
+  flex-wrap: wrap;
+}
+
+.navigazione {
+  display: flex;
+  gap: 4px;
+}
+
+.navigazione a {
+  padding: 8px 14px;
+  color: var(--testo-tenue);
+  border-radius: 999px;
+}
+
+.navigazione a:hover {
+  color: var(--testo);
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.navigazione a.attivo {
+  color: var(--accento-chiaro);
+  background: rgba(109, 76, 255, 0.18);
+}
+
+/* Bottoni affiancati senza il margine in alto di .secondario */
+.azioni-allineate {
+  align-items: center;
+}
+
+.azioni-allineate button.secondario {
+  margin-top: 0;
+}
+
+.azioni-playlist {
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+button.icona {
+  min-width: 40px;
+  padding: 6px 12px;
+}
+
+.indietro {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.pannello h2.titolo-playlist {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.descrizione-playlist {
+  margin: 0 0 8px;
+  color: var(--testo-tenue);
+  overflow-wrap: anywhere;
+}
+
+/* Menu "+ Playlist" accanto a ogni brano */
+.select-playlist {
+  min-height: 40px;
+  max-width: 160px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--testo);
+  background: #0f1220;
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.select-playlist option {
+  color: var(--testo);
+  background: #0f1220;
+}
+
+.select-playlist:focus-visible {
+  outline: 3px solid var(--accento-2);
+  outline-offset: 2px;
+}
+
+/* Player: bottoni Prec / Succ ai lati dell'audio */
+.player-controlli {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.player-controlli button {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.player-audio {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .azioni .select-playlist {
+    flex: 1;
+    max-width: none;
+  }
+}
+
+/* Su schermi stretti l'audio va su una riga sua, i bottoni sotto */
+@media (max-width: 520px) {
+  .player-controlli {
+    flex-wrap: wrap;
+  }
+
+  .player-audio {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .player-controlli button {
+    flex: 1;
+  }
+}

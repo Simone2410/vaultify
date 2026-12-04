@@ -1,14 +1,6 @@
 <div class="libreria">
 
-  <header class="intestazione">
-    <app-logo />
-    <div class="utente-info">
-      @if (utente(); as u) {
-        <span class="utente-nome">{{ u.username }}</span>
-      }
-      <button type="button" class="secondario piccolo" (click)="esci()">Esci</button>
-    </div>
-  </header>
+  <app-navbar />
 
   <section class="pannello">
     <h2>Aggiungi un brano</h2>
@@ -51,6 +43,9 @@
     @if (erroreLista()) {
       <p class="errore" role="alert">{{ erroreLista() }}</p>
     }
+    @if (messaggioLista()) {
+      <p class="successo" role="status">{{ messaggioLista() }}</p>
+    }
 
     @if (caricamentoLista()) {
       <p class="vuoto">Caricamento...</p>
@@ -59,7 +54,7 @@
     } @else {
       <ul class="lista-brani">
         @for (b of brani(); track b.id) {
-          <li class="brano" [class.attivo]="inRiproduzione()?.id === b.id">
+          <li class="brano" [class.attivo]="player.corrente()?.id === b.id">
             <div class="brano-info">
               <strong class="brano-titolo">{{ b.title }}</strong>
               <span class="brano-dettagli">
@@ -70,12 +65,21 @@
                 {{ formatDurata(b.durationSeconds) }} · {{ formatDimensione(b.fileSizeBytes) }}
               </span>
             </div>
-            <div class="azioni">
+            <div class="azioni azioni-allineate">
               <button type="button" class="piccolo"
-                      [disabled]="idInCaricamento() === b.id"
+                      [disabled]="player.idInCaricamento() === b.id"
                       (click)="riproduci(b)">
-                {{ idInCaricamento() === b.id ? '...' : (inRiproduzione()?.id === b.id ? 'Riascolta' : 'Ascolta') }}
+                {{ player.idInCaricamento() === b.id ? '...' : (player.corrente()?.id === b.id ? 'Riascolta' : 'Ascolta') }}
               </button>
+              @if (playlists().length > 0) {
+                <select class="select-playlist" aria-label="Aggiungi a una playlist"
+                        (change)="aggiungiAPlaylist(b, $event)">
+                  <option value="">+ Playlist</option>
+                  @for (p of playlists(); track p.id) {
+                    <option [value]="p.id">{{ p.name }}</option>
+                  }
+                </select>
+              }
               <button type="button" class="secondario piccolo" (click)="elimina(b)">Elimina</button>
             </div>
           </li>
@@ -83,19 +87,5 @@
       </ul>
     }
   </section>
-
-  <!-- Player sempre presente nella pagina; si mostra quando c'e' un brano -->
-  <div class="player" [hidden]="!inRiproduzione()">
-    <div class="player-titolo">
-      @if (inRiproduzione(); as brano) {
-        <strong>{{ brano.title }}</strong>
-        <span>{{ brano.artistName || 'Artista sconosciuto' }}</span>
-      }
-    </div>
-    @if (erroreAudio()) {
-      <p class="errore" role="alert">{{ erroreAudio() }}</p>
-    }
-    <audio #player controls></audio>
-  </div>
 
 </div>

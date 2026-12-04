@@ -1,0 +1,64 @@
+<div class="libreria">
+
+  <app-navbar />
+
+  <section class="pannello">
+    <h2>Crea una playlist</h2>
+
+    <form class="upload-form" (ngSubmit)="crea()">
+      <label>
+        Nome
+        <input name="nome" [(ngModel)]="nome" maxlength="100" placeholder="Es. Viaggio in auto">
+      </label>
+      <label>
+        Descrizione
+        <input name="descrizione" [(ngModel)]="descrizione" maxlength="500" placeholder="Facoltativa">
+      </label>
+
+      <div class="campo-file">
+        @if (erroreCreazione()) {
+          <p class="errore" role="alert">{{ erroreCreazione() }}</p>
+        }
+        <button type="submit" [disabled]="creazione()">
+          {{ creazione() ? 'Creazione...' : 'Crea playlist' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="pannello">
+    <h2>Le tue playlist <span class="conteggio">{{ playlists().length }}</span></h2>
+
+    @if (errore()) {
+      <p class="errore" role="alert">{{ errore() }}</p>
+    }
+
+    @if (caricamento()) {
+      <p class="vuoto">Caricamento...</p>
+    } @else if (playlists().length === 0) {
+      <p class="vuoto">Non hai ancora playlist. Creane una qui sopra!</p>
+    } @else {
+      <ul class="lista-brani">
+        @for (p of playlists(); track p.id) {
+          <li class="brano">
+            <div class="brano-info">
+              <strong class="brano-titolo">{{ p.name }}</strong>
+              <span class="brano-dettagli">
+                {{ p.trackCount }} {{ p.trackCount === 1 ? 'brano' : 'brani' }}
+                @if (p.trackCount > 0) { · {{ formatDurataTotale(p.totalDurationSeconds) }} }
+              </span>
+              @if (p.description) {
+                <span class="brano-dettagli">{{ p.description }}</span>
+              }
+            </div>
+            <div class="azioni azioni-allineate">
+              <button type="button" class="piccolo" (click)="apri(p)">Apri</button>
+              <button type="button" class="secondario piccolo" (click)="elimina(p)">Elimina</button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+</div>

@@ -1,0 +1,135 @@
+<div class="libreria">
+
+  <app-navbar />
+
+  @if (playlist(); as p) {
+
+    <section class="pannello">
+      <a routerLink="/playlists" class="indietro">← Tutte le playlist</a>
+
+      @if (inModifica()) {
+        <form class="upload-form" (ngSubmit)="salva()">
+          <label>
+            Nome
+            <input name="nome" [(ngModel)]="nome" maxlength="100">
+          </label>
+          <label>
+            Descrizione
+            <input name="descrizione" [(ngModel)]="descrizione" maxlength="500" placeholder="Facoltativa">
+          </label>
+
+          <div class="campo-file">
+            @if (erroreModifica()) {
+              <p class="errore" role="alert">{{ erroreModifica() }}</p>
+            }
+            <div class="azioni azioni-allineate">
+              <button type="submit" class="piccolo" [disabled]="salvataggio()">
+                {{ salvataggio() ? 'Salvataggio...' : 'Salva' }}
+              </button>
+              <button type="button" class="secondario piccolo" (click)="annullaModifica()">Annulla</button>
+            </div>
+          </div>
+        </form>
+      } @else {
+        <h2 class="titolo-playlist">{{ p.name }}</h2>
+        @if (p.description) {
+          <p class="descrizione-playlist">{{ p.description }}</p>
+        }
+        <p class="brano-dettagli">
+          {{ brani().length }} {{ brani().length === 1 ? 'brano' : 'brani' }}
+          @if (brani().length > 0) { · {{ formatDurataTotale(durataTotale()) }} }
+        </p>
+
+        <div class="azioni azioni-allineate azioni-playlist">
+          <button type="button" class="piccolo" [disabled]="brani().length === 0" (click)="riproduciTutta()">
+            Riproduci
+          </button>
+          <button type="button" class="secondario piccolo" (click)="modifica()">Modifica</button>
+          <button type="button" class="secondario piccolo" (click)="eliminaPlaylist()">Elimina playlist</button>
+        </div>
+      }
+    </section>
+
+    @if (errore()) {
+      <p class="errore" role="alert">{{ errore() }}</p>
+    }
+
+    <section class="pannello">
+      <h2>Brani <span class="conteggio">{{ brani().length }}</span></h2>
+
+      @if (brani().length === 0) {
+        <p class="vuoto">La playlist è vuota. Aggiungi dei brani dalla sezione qui sotto.</p>
+      } @else {
+        <ul class="lista-brani">
+          @for (b of brani(); track b.id; let i = $index; let primo = $first; let ultimo = $last) {
+            <li class="brano" [class.attivo]="player.corrente()?.id === b.id">
+              <div class="brano-info">
+                <strong class="brano-titolo">{{ i + 1 }}. {{ b.title }}</strong>
+                <span class="brano-dettagli">
+                  {{ b.artistName || 'Artista sconosciuto' }}
+                  @if (b.albumName) { · {{ b.albumName }} }
+                  · {{ formatDurata(b.durationSeconds) }}
+                </span>
+              </div>
+              <div class="azioni azioni-allineate">
+                <button type="button" class="piccolo"
+                        [disabled]="player.idInCaricamento() === b.id"
+                        (click)="riproduci(b)">
+                  {{ player.idInCaricamento() === b.id ? '...' : (player.corrente()?.id === b.id ? 'Riascolta' : 'Ascolta') }}
+                </button>
+                <button type="button" class="secondario piccolo icona" aria-label="Sposta su"
+                        [disabled]="primo" (click)="sposta(i, -1)">↑</button>
+                <button type="button" class="secondario piccolo icona" aria-label="Sposta giù"
+                        [disabled]="ultimo" (click)="sposta(i, 1)">↓</button>
+                <button type="button" class="secondario piccolo" (click)="rimuovi(b)">Rimuovi</button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="pannello">
+      <h2>Aggiungi dalla libreria <span class="conteggio">{{ disponibili().length }}</span></h2>
+
+      @if (libreria().length === 0) {
+        <p class="vuoto">La tua libreria è vuota. Carica prima qualche MP3 dalla pagina Libreria.</p>
+      } @else if (disponibili().length === 0) {
+        <p class="vuoto">Tutti i brani della libreria sono già in questa playlist.</p>
+      } @else {
+        <ul class="lista-brani">
+          @for (b of disponibili(); track b.id) {
+            <li class="brano">
+              <div class="brano-info">
+                <strong class="brano-titolo">{{ b.title }}</strong>
+                <span class="brano-dettagli">
+                  {{ b.artistName || 'Artista sconosciuto' }}
+                  @if (b.albumName) { · {{ b.albumName }} }
+                  · {{ formatDurata(b.durationSeconds) }}
+                </span>
+              </div>
+              <div class="azioni azioni-allineate">
+                <button type="button" class="piccolo"
+                        [disabled]="idInAggiunta() === b.id"
+                        (click)="aggiungi(b)">
+                  {{ idInAggiunta() === b.id ? '...' : 'Aggiungi' }}
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+  } @else if (caricamento()) {
+    <section class="pannello">
+      <p class="vuoto">Caricamento...</p>
+    </section>
+  } @else {
+    <section class="pannello">
+      <p class="errore" role="alert">{{ errore() || 'Playlist non trovata' }}</p>
+      <a routerLink="/playlists">← Tutte le playlist</a>
+    </section>
+  }
+
+</div>
