@@ -1,0 +1,15 @@
+<header class="intestazione">
+  <app-logo />
+
+  <nav class="navigazione" aria-label="Navigazione principale">
+    <a routerLink="/home" routerLinkActive="attivo">Libreria</a>
+    <a routerLink="/playlists" routerLinkActive="attivo">Playlist</a>
+  </nav>
+
+  <div class="utente-info">
+    @if (utente(); as u) {
+      <span class="utente-nome">{{ u.username }}</span>
+    }
+    <button type="button" class="secondario piccolo" (click)="esci()">Esci</button>
+  </div>
+</header>

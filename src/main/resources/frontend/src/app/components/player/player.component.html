@@ -1,0 +1,25 @@
+<div class="player" [hidden]="!player.corrente()">
+  <div class="player-titolo">
+    @if (player.corrente(); as brano) {
+      <strong>{{ brano.title }}</strong>
+      <span>{{ brano.artistName || 'Artista sconosciuto' }}</span>
+    }
+  </div>
+
+  @if (player.errore()) {
+    <p class="errore" role="alert">{{ player.errore() }}</p>
+  }
+
+  <div class="player-controlli">
+    <button type="button" class="secondario piccolo"
+            [disabled]="!player.haPrecedente()"
+            (click)="player.precedente()">‹ Prec</button>
+
+    <!-- Qui viene inserito l'elemento <audio> -->
+    <div #host class="player-audio"></div>
+
+    <button type="button" class="secondario piccolo"
+            [disabled]="!player.haSuccessivo()"
+            (click)="player.successivo()">Succ ›</button>
+  </div>
+</div>

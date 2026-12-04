@@ -1,31 +1,34 @@
-import { Component, ElementRef, OnDestroy, OnInit, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
 import { TrackService } from '../../services/track.service';
-import { LogoComponent } from '../../components/logo/logo.component';
+import { PlaylistService } from '../../services/playlist.service';
+import { PlayerService } from '../../services/player.service';
+import { NavbarComponent } from '../../components/navbar/navbar.component';
 import { Track } from '../../models/track.model';
-import { User } from '../../models/auth.model';
+import { Playlist } from '../../models/playlist.model';
+import { formatDimensione, formatDurata } from '../../utils/format';
 
-// Pagina principale: la libreria dei brani dell'utente
+// Pagina principale: la libreria dei brani dell'utente.
+// Il player ora e' condiviso (PlayerService + <app-player> in app.html), cosi' la musica
+// non si interrompe quando si passa alle playlist.
 @Component({
   selector: 'app-home',
-  imports: [FormsModule, LogoComponent],
+  imports: [FormsModule, NavbarComponent],
   templateUrl: './home.component.html'
 })
-export class HomeComponent implements OnInit, OnDestroy {
-  private authService = inject(AuthService);
+export class HomeComponent implements OnInit {
   private trackService = inject(TrackService);
-  private router = inject(Router);
+  private playlistService = inject(PlaylistService);
+  readonly player = inject(PlayerService);
 
-  // Riferimenti agli elementi HTML (#fileInput e #player nel template)
+  // Riferimento all'elemento HTML #fileInput nel template
   fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
-  player = viewChild<ElementRef<HTMLAudioElement>>('player');
 
-  utente = signal<User | null>(null);
   brani = signal<Track[]>([]);
+  playlists = signal<Playlist[]>([]);
   caricamentoLista = signal(true);
   erroreLista = signal('');
+  messaggioLista = signal('');
 
   // Modulo di upload
   file: File | null = null;
@@ -36,18 +39,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   erroreUpload = signal('');
   messaggioUpload = signal('');
 
-  // Player
-  inRiproduzione = signal<Track | null>(null);
-  idInCaricamento = signal<number | null>(null);
-  erroreAudio = signal('');
-  private audioUrl: string | null = null;
+  readonly formatDurata = formatDurata;
+  readonly formatDimensione = formatDimensione;
 
   ngOnInit(): void {
-    this.authService.me().subscribe({
-      next: (utente) => this.utente.set(utente),
-      error: () => this.esci()
-    });
-
     this.trackService.list().subscribe({
       next: (brani) => {
         this.brani.set(brani);
@@ -58,10 +53,12 @@ export class HomeComponent implements OnInit, OnDestroy {
         this.caricamentoLista.set(false);
       }
     });
-  }
 
-  ngOnDestroy(): void {
-    this.liberaAudio();
+    // Servono per il menu "+ Playlist" accanto a ogni brano
+    this.playlistService.list().subscribe({
+      next: (playlists) => this.playlists.set(playlists),
+      error: () => this.playlists.set([])
+    });
   }
 
   onFileSelected(event: Event): void {
@@ -83,6 +80,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       next: (brano) => {
         // Il nuovo brano va in cima alla lista
         this.brani.update(lista => [brano, ...lista]);
+        this.player.aggiornaCoda(this.brani(), 'libreria');
         this.messaggioUpload.set(`"${brano.title}" aggiunto alla libreria`);
         this.resetModulo();
         this.caricamentoUpload.set(false);
@@ -94,67 +92,46 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Ascolta il brano; finito questo, partono in ordine i successivi della libreria
   riproduci(brano: Track): void {
-    this.erroreAudio.set('');
-    this.idInCaricamento.set(brano.id);
+    this.player.riproduci(brano, this.brani(), 'libreria');
+  }
 
-    this.trackService.getAudio(brano.id).subscribe({
-      next: (blob) => {
-        this.liberaAudio();
-        this.audioUrl = URL.createObjectURL(blob);
+  // Menu "+ Playlist": aggiunge il brano alla playlist scelta
+  aggiungiAPlaylist(brano: Track, event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const playlistId = Number(select.value);
+    select.value = '';
+    if (!playlistId) {
+      return;
+    }
 
-        const audio = this.player()?.nativeElement;
-        if (audio) {
-          audio.src = this.audioUrl;
-          audio.play().catch(() => this.erroreAudio.set('Premi play per avviare il brano'));
-        }
-        this.inRiproduzione.set(brano);
-        this.idInCaricamento.set(null);
-      },
-      error: () => {
-        this.erroreAudio.set('Impossibile riprodurre il brano');
-        this.idInCaricamento.set(null);
-      }
+    this.erroreLista.set('');
+    this.messaggioLista.set('');
+
+    const playlist = this.playlists().find(p => p.id === playlistId);
+    this.playlistService.addTrack(playlistId, brano.id).subscribe({
+      next: () => this.messaggioLista.set(`"${brano.title}" aggiunto a "${playlist?.name}"`),
+      error: (err) =>
+        this.erroreLista.set(err.error?.errore ?? 'Impossibile aggiungere il brano alla playlist')
     });
   }
 
   elimina(brano: Track): void {
-    if (!confirm(`Eliminare "${brano.title}"?`)) {
+    if (!confirm(`Eliminare "${brano.title}"? Sparirà anche dalle playlist.`)) {
       return;
     }
+
+    this.erroreLista.set('');
+    this.messaggioLista.set('');
 
     this.trackService.delete(brano.id).subscribe({
       next: () => {
         this.brani.update(lista => lista.filter(b => b.id !== brano.id));
-        if (this.inRiproduzione()?.id === brano.id) {
-          this.fermaPlayer();
-        }
+        this.player.branoEliminato(brano.id);
       },
       error: () => this.erroreLista.set('Impossibile eliminare il brano')
     });
-  }
-
-  esci(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
-
-  // 225 secondi -> "3:45"
-  formatDurata(secondi: number | null): string {
-    if (secondi === null || secondi === undefined) {
-      return '--:--';
-    }
-    const minuti = Math.floor(secondi / 60);
-    const resto = secondi % 60;
-    return `${minuti}:${resto.toString().padStart(2, '0')}`;
-  }
-
-  // 4200000 byte -> "4.0 MB"
-  formatDimensione(byte: number | null): string {
-    if (byte === null || byte === undefined) {
-      return '';
-    }
-    return `${(byte / (1024 * 1024)).toFixed(1)} MB`;
   }
 
   private resetModulo(): void {
@@ -165,25 +142,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     const input = this.fileInput();
     if (input) {
       input.nativeElement.value = '';
-    }
-  }
-
-  private fermaPlayer(): void {
-    const audio = this.player()?.nativeElement;
-    if (audio) {
-      audio.pause();
-      audio.removeAttribute('src');
-      audio.load();
-    }
-    this.liberaAudio();
-    this.inRiproduzione.set(null);
-  }
-
-  // Libera la memoria occupata dall'ultimo brano scaricato
-  private liberaAudio(): void {
-    if (this.audioUrl) {
-      URL.revokeObjectURL(this.audioUrl);
-      this.audioUrl = null;
     }
   }
 }
