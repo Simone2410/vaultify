@@ -1,10 +1,10 @@
-<div class="libreria">
+<div class="libreria libreria--playlist-detail">
 
   <app-navbar />
 
   @if (playlist(); as p) {
 
-    <section class="pannello">
+    <section class="pannello pannello--hero">
       <a routerLink="/playlists" class="indietro">← Tutte le playlist</a>
 
       @if (inModifica()) {
@@ -54,7 +54,7 @@
       <p class="errore" role="alert">{{ errore() }}</p>
     }
 
-    <section class="pannello">
+    <section class="pannello pannello--lista">
       <h2>Brani <span class="conteggio">{{ brani().length }}</span></h2>
 
       @if (brani().length === 0) {
@@ -89,7 +89,7 @@
       }
     </section>
 
-    <section class="pannello">
+    <section class="pannello pannello--lista">
       <h2>Aggiungi dalla libreria <span class="conteggio">{{ disponibili().length }}</span></h2>
 
       @if (libreria().length === 0) {

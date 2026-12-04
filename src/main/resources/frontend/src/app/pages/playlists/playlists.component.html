@@ -1,9 +1,10 @@
-<div class="libreria">
+<div class="libreria libreria--playlists">
 
   <app-navbar />
 
-  <section class="pannello">
+  <section class="pannello pannello--hero">
     <h2>Crea una playlist</h2>
+    <p class="sottotitolo-sezione">Raggruppa i brani per mood, viaggio o allenamento.</p>
 
     <form class="upload-form" (ngSubmit)="crea()">
       <label>
@@ -26,7 +27,7 @@
     </form>
   </section>
 
-  <section class="pannello">
+  <section class="pannello pannello--lista">
     <h2>Le tue playlist <span class="conteggio">{{ playlists().length }}</span></h2>
 
     @if (errore()) {

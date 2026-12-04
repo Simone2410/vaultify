@@ -1,9 +1,10 @@
-<div class="libreria">
+<div class="libreria libreria--home">
 
   <app-navbar />
 
-  <section class="pannello">
+  <section class="pannello pannello--hero">
     <h2>Aggiungi un brano</h2>
+    <p class="sottotitolo-sezione">Carica nuovi MP3 e completa la tua collezione personale.</p>
 
     <form class="upload-form" (ngSubmit)="carica()">
       <label class="campo-file">
@@ -37,7 +38,7 @@
     </form>
   </section>
 
-  <section class="pannello">
+  <section class="pannello pannello--lista">
     <h2>La tua libreria <span class="conteggio">{{ brani().length }}</span></h2>
 
     @if (erroreLista()) {
