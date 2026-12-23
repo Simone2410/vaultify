@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Playlist } from '../models/playlist.model';
 
-const API_URL = 'http://localhost:8080/api/playlists';
+const API_URL = 'http://localhost:8081/api/playlists';
 
 // Unico punto del frontend che parla con PlaylistResource del backend
 @Injectable({ providedIn: 'root' })

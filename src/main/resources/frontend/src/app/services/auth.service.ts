@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { LoginRequest, RegisterRequest, TokenResponse, User } from '../models/auth.model';
 
-const API_URL = 'http://localhost:8080/api/auth';
+const API_URL = 'http://localhost:8081/api/auth';
 const TOKEN_KEY = 'vaultify_token';
 
 // Unico punto del frontend che parla con AuthResource del backend
